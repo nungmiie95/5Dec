@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>บทเรียนออนไลน์ 5 ธันวาคม</title>
+    <!-- นำเข้า Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- นำเข้า React และ ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- นำเข้า Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- ฟอนต์ Sarabun -->
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            font-family: 'Sarabun', sans-serif; 
+            margin: 0;
+            padding: 0;
+            background-color: #f3f4f6; /* bg-gray-100 */
+            /* ป้องกันการเลื่อนซ้ายขวาบนมือถือ */
+            overflow-x: hidden;
+        }
+        
+        /* ปรับแต่ง Scrollbar ให้สวยงาม */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #d97706; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #b45309; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #certificate-area, #certificate-area * { visibility: visible; }
+            #certificate-area {
+                position: fixed; left: 0; top: 0; width: 100%; height: 100%;
+                margin: 0; padding: 0; background: white; z-index: 9999;
+            }
+            @page { size: landscape; margin: 0; }
+        }
+
+        /* Animation Classes */
+        .animate-fadeIn { animation: fadeIn 0.5s ease-in; }
+        .animate-bounce-slow { animation: bounce 2s infinite; }
+        .animate-pop { animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes bounce { 0%, 100% { transform: translateY(-5%); } 50% { transform: translateY(0); } }
+        @keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ==========================================
+        // ส่วนตั้งค่า (แก้ไข URL ตรงนี้ครับ)
+        // ==========================================
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4FYhjXkHJGkehNa0DukqEleGIy-_iK4tgr8Y-B2jpRM_helPmkKe5Zj3mtxA1UNs/exec"; 
+        // ==========================================
+        
+        const { useState, useEffect, useRef } = React;
+
+        // --- ไอคอน (SVG) ---
+        const Icon = ({ path, className, size = 24 }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {path}
+            </svg>
+        );
+
+        const icons = {
+            award: <><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></>,
+            arrowRight: <><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></>,
+            arrowLeft: <><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></>,
+            home: <><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></>,
+            printer: <><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></>,
+            refresh: <><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></>,
+        };
+
+        // --- ข้อมูล ---
+        const lessons = [
+            { id: 1, title: "ความสำคัญของ 5 ธันวาคม", content: "เป็นวันคล้ายวันพระบรมราชสมภพของในหลวงรัชกาลที่ 9 ผู้ทรงเป็น 'พ่อของแผ่นดิน' และยังเป็น 'วันพ่อแห่งชาติ'", image: "https://static.thairath.co.th/media/4DQpjUtzLUwmJZZJ6avesZCG4UqMGaSHzWnGX7iienUD.jpg", imageCaption: "รัชกาลที่ ๙" },
+            { id: 2, title: "สัญลักษณ์วันพ่อ", content: "'ดอกพุทธรักษา' (Canna Lily) สีเหลือง เป็นสัญลักษณ์แทนพระคุณของพ่อ เพราะสีเหลืองเป็นสีประจำวันจันทร์ วันพระราชสมภพ", image: "https://thethaiger.com/th/wp-content/uploads/2022/12/%E0%B8%94%E0%B8%AD%E0%B8%81%E0%B8%9E%E0%B8%B8%E0%B8%97%E0%B8%98%E0%B8%A3%E0%B8%B1%E0%B8%81%E0%B8%A9%E0%B8%B2.jpg", imageCaption: "ดอกพุทธรักษา" },
+            { id: 3, title: "วันดินโลก (World Soil Day)", content: "ทั่วโลกยกย่องพระปรีชาสามารถด้านการพัฒนาดิน UN จึงประกาศให้ 5 ธันวาคม เป็น 'วันดินโลก'", image: "https://static.vecteezy.com/system/resources/previews/015/280/382/non_2x/world-soil-day-concept-template-for-background-banner-card-poster-illustration-vector.jpg", imageCaption: "วันดินโลก" },
+            { id: 4, title: "เศรษฐกิจพอเพียง", content: "หลักคิด 3 ห่วง (พอประมาณ, มีเหตุผล, มีภูมิคุ้มกัน) 2 เงื่อนไข (ความรู้, คุณธรรม) เพื่อชีวิตที่สมดุล", image: "https://www.rdpb.go.th/MediaUploader/images/%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%81%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%97%E0%B8%A3%E0%B8%87%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%81%E0%B8%A3%E0%B8%B2%E0%B8%9F%E0%B8%9F%E0%B8%B4%E0%B8%81/19.png", imageCaption: "หลักปรัชญาเศรษฐกิจพอเพียง" }
+        ];
+
+        const quizData = [
+            { question: "5 ธันวาคม ตรงกับวันสำคัญอะไร?", options: ["วันปีใหม่", "วันแม่", "วันพ่อแห่งชาติ", "วันครู"], answer: 2 },
+            { question: "ดอกไม้ประจำวันพ่อคือ?", options: ["มะลิ", "กุหลาบ", "พุทธรักษา", "บัว"], answer: 2 },
+            { question: "สีประจำวันเกิด ร.9 คือ?", options: ["เหลือง", "ฟ้า", "แดง", "ม่วง"], answer: 0 },
+            { question: "5 ธันวาคม ยังเป็นวันสำคัญระดับโลกวันใด?", options: ["วันน้ำ", "วันดินโลก", "วันป่าไม้", "วันอากาศ"], answer: 1 },
+            { question: "หลักปรัชญาของในหลวง ร.9 คือ?", options: ["เศรษฐกิจพอเพียง", "ดิจิทัล", "การค้าเสรี", "อุตสาหกรรม"], answer: 0 },
+            { question: "3 ห่วง ของเศรษฐกิจพอเพียง คือ?", options: ["รวย เร็ว แรง", "พอประมาณ มีเหตุผล มีภูมิคุ้มกัน", "ขยัน อดทน", "ความรู้ คุณธรรม"], answer: 1 },
+            { question: "เงื่อนไข 2 ประการ คือ?", options: ["ความรู้ คุณธรรม", "เงิน อำนาจ", "โชค วาสนา", "เร็ว แรง"], answer: 0 },
+            { question: "โครงการแกล้งดิน แก้ปัญหาอะไร?", options: ["ดินเค็ม", "ดินเปรี้ยว", "ดินถล่ม", "ดินแห้ง"], answer: 1 },
+            { question: "ใส่เสื้อเหลืองเดือนธันวาคม เพื่อ?", options: ["แฟชั่น", "แสดงความจงรักภักดี", "ความรวย", "สนุกสนาน"], answer: 1 },
+            { question: "นักเรียนควรทำตัวอย่างไร?", options: ["เป็นเด็กดี ตั้งใจเรียน", "ขอเงินเยอะๆ", "เล่นเกมทั้งวัน", "เที่ยวเตร่"], answer: 0 }
+        ];
+
+        // --- Components ---
+
+        const Registration = ({ onRegister }) => {
+            const [name, setName] = useState("");
+            const [studentClass, setStudentClass] = useState("");
+            const [error, setError] = useState("");
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (!name.trim() || !studentClass.trim()) { setError("กรุณากรอกข้อมูลให้ครบ"); return; }
+                onRegister({ name, studentClass });
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col items-center justify-center p-4">
+                    <div className="bg-white p-6 md:p-8 rounded-2xl shadow-xl w-full max-w-sm border border-yellow-200 animate-fadeIn">
+                        <div className="text-center mb-6">
+                            <div className="mx-auto w-24 h-24 mb-4 flex items-center justify-center bg-white rounded-full shadow-sm p-2 border border-yellow-100">
+                                <img 
+                                    src="https://img5.pic.in.th/file/secure-sv1/unnamed787b948845091a99.md.png" 
+                                    className="w-full h-full object-contain rounded-full"
+                                    alt="ตราโรงเรียน"
+                                />
+                            </div>
+                            <h1 className="text-2xl md:text-3xl font-bold text-gray-800">บทเรียนออนไลน์</h1>
+                            <h2 className="text-lg md:text-xl text-yellow-700 font-semibold my-2">"๕ ธันวาคม"</h2>
+                            <p className="text-gray-900 font-bold text-sm md:text-base">โรงเรียนบ้านนาดินดำ<br/>สพป.เลย เขต 1</p>
+                        </div>
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-yellow-400" placeholder="ชื่อ-นามสกุล (เช่น ด.ช.มีใจ)" />
+                            <select value={studentClass} onChange={(e) => setStudentClass(e.target.value)} className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-yellow-400">
+                                <option value="">เลือกชั้นเรียน</option>
+                                <option value="ม.1">มัธยมศึกษาปีที่ 1</option>
+                                <option value="ม.2">มัธยมศึกษาปีที่ 2</option>
+                                <option value="ม.3">มัธยมศึกษาปีที่ 3</option>
+                            </select>
+                            {error && <p className="text-red-500 text-sm text-center">{error}</p>}
+                            <button type="submit" className="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-3 rounded-lg shadow-lg">ลงทะเบียน</button>
+                        </form>
+                    </div>
+                    <div className="text-center text-gray-500 text-xs md:text-sm mt-6">
+                        <p>จัดทำโดย <strong>นายนทีธร เหล่าโสด</strong></p>
+                        <p>ครู โรงเรียนบ้านนาดินดำ</p>
+                    </div>
+                </div>
+            );
+        };
+
+        const LessonView = ({ onFinish, onBackToRegister }) => {
+            const [currentSlide, setCurrentSlide] = useState(0);
+            const nextSlide = () => currentSlide < lessons.length - 1 ? setCurrentSlide(c => c + 1) : onFinish();
+            const prevSlide = () => { if (currentSlide > 0) setCurrentSlide(c => c - 1); };
+            const curr = lessons[currentSlide];
+
+            return (
+                <div className="min-h-screen py-6 px-4 flex flex-col items-center justify-center">
+                    <div className="w-full max-w-4xl">
+                        {/* Nav */}
+                        <div className="flex justify-between items-center mb-4 text-sm text-gray-500">
+                            <button onClick={onBackToRegister} className="flex items-center gap-1 hover:text-yellow-600"><Icon path={icons.home} size={16}/> หน้าแรก</button>
+                            <span>หน้า {currentSlide + 1}/{lessons.length}</span>
+                        </div>
+                        {/* Progress */}
+                        <div className="w-full bg-gray-200 rounded-full h-2 mb-6">
+                            <div className="bg-yellow-600 h-2 rounded-full transition-all duration-300" style={{ width: `${((currentSlide + 1) / lessons.length) * 100}%` }}></div>
+                        </div>
+                        {/* Card */}
+                        <div className="bg-white rounded-2xl shadow-lg overflow-hidden flex flex-col md:flex-row animate-fadeIn min-h-[60vh] md:min-h-[500px]">
+                            {/* Image Section: Mobile = Top (Fixed Height), Desktop = Left (Full Height) */}
+                            <div className="w-full h-56 md:w-1/2 md:h-auto relative bg-gray-100 shrink-0">
+                                <img src={curr.image} className="w-full h-full object-cover absolute inset-0" alt="lesson" />
+                                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
+                                    <p className="text-white text-xs md:text-sm opacity-90">{curr.imageCaption}</p>
+                                </div>
+                            </div>
+                            {/* Text Section */}
+                            <div className="w-full md:w-1/2 p-6 md:p-10 flex flex-col justify-center">
+                                <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-4">{curr.title}</h2>
+                                <p className="text-gray-600 text-base md:text-lg leading-relaxed mb-6">{curr.content}</p>
+                                <div className="flex justify-between items-center mt-auto pt-4">
+                                    <button onClick={prevSlide} disabled={currentSlide === 0} className={`text-gray-400 hover:text-gray-600 ${currentSlide === 0 ? 'invisible' : ''}`}>ย้อนกลับ</button>
+                                    <button onClick={nextSlide} className="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-2 rounded-full font-bold shadow-md flex items-center gap-2">
+                                        {currentSlide === lessons.length - 1 ? 'สอบ' : 'ถัดไป'} <Icon path={icons.arrowRight} size={18}/>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const QuizView = ({ onComplete, onBackToLesson }) => {
+            const [currentQ, setCurrentQ] = useState(0);
+            const [score, setScore] = useState(0);
+            const [selectedOption, setSelectedOption] = useState(null);
+            const [isAnswered, setIsAnswered] = useState(false);
+
+            const handleOptionClick = (index) => {
+                if (isAnswered) return;
+                setSelectedOption(index);
+                setIsAnswered(true);
+                if (index === quizData[currentQ].answer) setScore(s => s + 1);
+            };
+
+            const nextQuestion = () => {
+                if (currentQ < quizData.length - 1) {
+                    setCurrentQ(c => c + 1); setSelectedOption(null); setIsAnswered(false);
+                } else { onComplete(score); }
+            };
+
+            return (
+                <div className="min-h-screen py-8 px-4 flex justify-center items-center">
+                    <div className="bg-white p-6 md:p-8 rounded-2xl shadow-xl w-full max-w-2xl border-t-4 border-yellow-500">
+                        <div className="flex justify-between items-center mb-6 pb-2 border-b">
+                            <button onClick={onBackToLesson} className="text-gray-500 text-sm flex items-center gap-1"><Icon path={icons.arrowLeft} size={16}/> ทบทวน</button>
+                            <span className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-xs font-bold">ข้อ {currentQ + 1}/{quizData.length}</span>
+                        </div>
+                        <h3 className="text-lg md:text-xl font-bold text-gray-800 mb-6">{quizData[currentQ].question}</h3>
+                        <div className="space-y-3">
+                            {quizData[currentQ].options.map((opt, idx) => {
+                                let style = "border-gray-200 hover:bg-yellow-50";
+                                if (isAnswered) style = idx === quizData[currentQ].answer ? "bg-green-100 border-green-500 text-green-800" : (idx === selectedOption ? "bg-red-100 border-red-500 text-red-800" : "opacity-50");
+                                return <button key={idx} onClick={() => handleOptionClick(idx)} disabled={isAnswered} className={`w-full p-4 rounded-xl border-2 text-left font-medium text-sm md:text-base transition-all ${style}`}>{opt}</button>;
+                            })}
+                        </div>
+                        {isAnswered && (
+                            <div className="mt-6 flex justify-end">
+                                <button onClick={nextQuestion} className="bg-gray-800 text-white px-6 py-3 rounded-lg font-bold shadow-lg text-sm md:text-base">{currentQ === quizData.length - 1 ? "ส่งคำตอบ" : "ข้อถัดไป"}</button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const ResultView = ({ score, user, onRestart, onBackToLesson }) => {
+            const passed = score >= 8;
+            return (
+                <div className="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden">
+                    {passed && <div className="absolute inset-0 z-0 opacity-40 mix-blend-multiply pointer-events-none"><img src="https://i.gifer.com/origin/ec/ecf473063f92d427d11f26487e382064_w200.gif" className="w-full h-full object-cover"/></div>}
+                    <div className="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-sm text-center relative z-10 animate-pop">
+                        <div className={`mx-auto w-28 h-28 rounded-full flex items-center justify-center mb-6 ${passed ? 'bg-yellow-50 border-4 border-yellow-200' : 'bg-red-50'}`}>
+                            {passed ? <img src="https://cdn-icons-png.flaticon.com/512/864/864837.png" className="w-16 h-16 animate-bounce-slow"/> : <Icon path={icons.refresh} className="text-red-500" size={40}/>}
+                        </div>
+                        <h2 className="text-2xl font-bold text-gray-800 mb-2">{passed ? "สุดยอดมาก!" : "สู้ๆ นะครับ"}</h2>
+                        <p className="text-gray-600 mb-6">คุณ {user.name} ได้ <span className="text-3xl font-bold text-yellow-600">{score}</span>/10 คะแนน</p>
+                        
+                        {passed ? (
+                            <div className="space-y-3">
+                                <p className="text-green-600 text-sm font-semibold">ผ่านเกณฑ์ (80%)</p>
+                                <button onClick={() => window.print()} className="w-full bg-yellow-600 text-white py-3 rounded-lg font-bold shadow-md flex justify-center gap-2"><Icon path={icons.printer} size={20}/> รับเกียรติบัตร</button>
+                            </div>
+                        ) : (
+                            <div className="space-y-3">
+                                <p className="text-red-500 text-sm">ต้องได้ 8 คะแนนขึ้นไป</p>
+                                <button onClick={onRestart} className="w-full bg-gray-800 text-white py-3 rounded-lg font-bold">สอบใหม่</button>
+                                <button onClick={onBackToLesson} className="w-full border border-gray-300 py-3 rounded-lg text-sm">อ่านทบทวน</button>
+                            </div>
+                        )}
+                    </div>
+                    {passed && (
+                        <div id="certificate-area" className="hidden print:flex fixed inset-0 bg-white items-center justify-center">
+                            <div className="w-[297mm] h-[210mm] border-[20px] border-double border-[#C5A059] relative p-16 flex flex-col items-center justify-between mx-auto text-center" 
+                                style={{ backgroundImage: 'radial-gradient(circle at center, #ffffff 0%, #fffdf5 100%)' }}>
+                                <div className="absolute top-4 left-4 w-24 h-24 border-t-4 border-l-4 border-[#C5A059]"></div>
+                                <div className="absolute top-4 right-4 w-24 h-24 border-t-4 border-r-4 border-[#C5A059]"></div>
+                                <div className="absolute bottom-4 left-4 w-24 h-24 border-b-4 border-l-4 border-[#C5A059]"></div>
+                                <div className="absolute bottom-4 right-4 w-24 h-24 border-b-4 border-r-4 border-[#C5A059]"></div>
+                                <div className="mt-8">
+                                    <div className="w-24 h-24 mx-auto mb-6 text-[#C5A059]">
+                                        <svg viewBox="0 0 24 24" fill="currentColor" className="w-full h-full"><path d="M12 2L15 8L21 9L17 14L18 20L12 17L6 20L7 14L3 9L9 8L12 2Z" stroke="none"/></svg>
+                                    </div>
+                                    <h1 className="text-5xl font-bold text-[#1a1a1a] mb-2 tracking-wider">เกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า</h1>
+                                </div>
+                                <div className="flex-1 flex flex-col justify-center w-full">
+                                    <h2 className="text-6xl font-bold text-[#C5A059] my-6 border-b-2 border-dotted border-[#C5A059] pb-4 mx-auto min-w-[60%]">{user.name}</h2>
+                                    <p className="text-2xl text-gray-700 mb-2">นักเรียนระดับชั้น {user.studentClass}</p>
+                                    <p className="text-2xl text-gray-600">ได้ผ่านการทดสอบความรู้เรื่อง <br/><span className="font-bold text-3xl text-gray-800">"๕ ธันวาคม วันสำคัญของชาติ"</span></p>
+                                    <p className="text-xl text-gray-500 mt-4">ด้วยคะแนน {score}/10 คะแนน (ระดับดีเยี่ยม)</p>
+                                </div>
+                                <div className="w-full flex justify-between items-end px-20 mb-12">
+                                    <div className="text-center"><div className="text-lg text-gray-500">{new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' })}</div><div className="border-t border-gray-400 w-48 mt-2"></div><div className="text-sm mt-1">วันที่ให้ไว้</div></div>
+                                    <div className="text-center">
+                                        <div className="h-12 flex items-end justify-center"><span className="font-signature text-2xl text-blue-900">Education Dept.</span></div>
+                                        <div className="border-t border-gray-400 w-64 mt-2"></div><div className="text-lg font-bold mt-2">ผู้บริหารสถานศึกษา</div><div className="text-sm text-gray-500">โรงเรียนบ้านนาดินดำ สพป.เลย เขต 1</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [step, setStep] = useState('register');
+            const [user, setUser] = useState({ name: '', studentClass: '' });
+            const [score, setScore] = useState(0);
+
+            const handleRegister = (d) => { setUser(d); setStep('lesson'); };
+            const handleQuizComplete = async (s) => {
+                setScore(s); setStep('result');
+                if (GOOGLE_SCRIPT_URL) {
+                    try {
+                        await fetch(GOOGLE_SCRIPT_URL, {
+                            method: "POST", mode: "no-cors",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ name: user.name, studentClass: user.studentClass, score: s, passed: s >= 8 })
+                        });
+                    } catch (e) {}
+                }
+            };
+            const handleBackRegister = () => { if(confirm('กลับหน้าแรก? ข้อมูลจะหายนะ')) { setStep('register'); setUser({name:'',studentClass:''}); }};
+
+            return (
+                <div className="antialiased text-gray-800">
+                    {step === 'register' && <Registration onRegister={handleRegister} />}
+                    {step === 'lesson' && <LessonView onFinish={() => setStep('quiz')} onBackToRegister={handleBackRegister} />}
+                    {step === 'quiz' && <QuizView onComplete={handleQuizComplete} onBackToLesson={() => setStep('lesson')} />}
+                    {step === 'result' && <ResultView score={score} user={user} onRestart={() => setStep('quiz')} onBackToLesson={() => setStep('lesson')} />}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
